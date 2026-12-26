@@ -296,7 +296,7 @@ textarea.inp{height:auto;min-height:76px;padding:12px 14px;resize:vertical}
 <script>
 (function(){
 'use strict';
-const SRC_HTML='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+let SRC_HTML='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const LOGO_SVG=document.getElementById('logo').innerHTML;
 const SEED=JSON.parse(document.getElementById('seed').textContent);
 const IMGS=JSON.parse(document.getElementById('imgs').textContent);
@@ -562,7 +562,7 @@ $('#hdrCall').addEventListener('click',()=>{location.href='tel:+'+waNum(branchBy
 /* двойной тап по логотипу → админка */
 (function(){const lg=$('#logo');let last=0;
   lg.addEventListener('touchend',e=>{const n=Date.now();if(n-last<380){e.preventDefault();last=0;openAdmin()}else last=n},{passive:false});
-  lg.addEventListener('dblclick',openAdmin);})();
+  lg.addEventListener('dblclick',()=>openAdmin());})();
 
 /* =================== АДМИНКА =================== */
 let ATAB='products',AFILTER='all',ASEARCH='',AUTH=false,EDIT=null,PICK_CB=null;
@@ -747,6 +747,42 @@ $('#jsonPick').addEventListener('change',e=>{const f=e.target.files[0];if(!f)ret
 CART=CART.filter(l=>prodById(l.pid));
 if(!DATA.branches.find(b=>b.id===BRANCH))BRANCH=DATA.branches[0].id;
 render();updCart();
+
+/* Кнопка «Назад» на телефоне: закрывает окно / возвращает на прошлую вкладку */
+document.addEventListener('DOMContentLoaded',function(){
+  /* копия сайта для «Скачать сайт» должна включать и скрипты после основного */
+  try{var mains=[].filter.call(document.scripts,function(x){return x.textContent.indexOf('let SRC_HTML=')>-1});
+    if(mains[0]){var tail='',n=mains[0].nextSibling;while(n){tail+=n.nodeType===1?n.outerHTML:(n.nodeType===3?n.textContent:'');n=n.nextSibling}
+      SRC_HTML=SRC_HTML.replace(/<\/body>\s*<\/html>\s*$/,tail+'</body></html>')}}catch(e){}
+});
+(function(){
+  if(!window.history||!history.pushState)return;
+  let popping=false,inner=false,onDead=false;
+  const shown=sel=>{const e=document.querySelector(sel);return !!(e&&e.classList.contains('show'))};
+  const st=()=>history.state||{};
+  const retire=layer=>{if(!popping&&!inner&&st().l===layer){history.replaceState({t:TAB,dead:1},'');onDead=true}};
+  const _setTab=setTab,_openSheet=openSheet,_closeSheet=closeSheet,_openAdmin=openAdmin,_closeAdmin=closeAdmin,_admSheet=admSheet,_closeAdmSheet=closeAdmSheet;
+  history.replaceState({t:TAB},'');
+  setTab=function(t){const prev=TAB;_setTab(t);if(!popping&&t!==prev){history.pushState({t},'');onDead=false}};
+  openSheet=function(h){const was=shown('#sheet');_openSheet(h);if(!was&&!popping)(history.pushState({t:TAB,l:'sheet'},''),onDead=false)};
+  closeSheet=function(){if(!shown('#sheet'))return;_closeSheet();retire('sheet')};
+  openAdmin=function(){const was=shown('#adm');_openAdmin();if(!was&&!popping)(history.pushState({t:TAB,l:'adm'},''),onDead=false)};
+  closeAdmin=function(){if(document.getElementById('ash'))closeAdmSheet();_closeAdmin();retire('adm')};
+  admSheet=function(h){const was=!!document.getElementById('ash');inner=true;try{_admSheet(h)}finally{inner=false}if(!was&&!popping)(history.pushState({t:TAB,l:'ash'},''),onDead=false)};
+  closeAdmSheet=function(){if(!document.getElementById('ash'))return;_closeAdmSheet();retire('ash')};
+  $('#ov').addEventListener('click',()=>retire('sheet'));
+  window.addEventListener('popstate',function(e){
+    const s=e.state||{},fromDead=onDead;onDead=false;
+    popping=true;
+    try{
+      if(document.getElementById('ash'))_closeAdmSheet();
+      else if(shown('#sheet'))_closeSheet();
+      else if(shown('#adm'))_closeAdmin();
+      else if(s.dead||s.l){popping=false;history.back();return}
+      else{const t=s.t||'home';if(t!==TAB)_setTab(t);else if(fromDead){popping=false;history.back();return}}
+    }finally{popping=false}
+  });
+})();
 })();
 </script>
 <style>
