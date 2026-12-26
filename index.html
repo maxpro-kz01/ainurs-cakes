@@ -401,6 +401,8 @@ function vHome(){
   const txt=b=>`<div class="txt">${b.kick?`<span class="kick">${esc(b.kick)}</span>`:''}<div class="ttl">${esc(b.title)}</div>${b.sub?`<div class="sub">${esc(b.sub)}</div>`:''}${b.btn?`<span class="cta">${esc(b.btn)}</span>`:''}</div>`;
   const slides=bs.map(b=>b.style==='card'
     ?`<div class="slide card ${b.color==='blue'?'blue':''}" data-bcat="${esc(b.cat||'')}"><div class="ph"><img src="${img(b.img)}" alt=""></div>${txt(b)}</div>`
+    :(b.style==='plain'||!(b.title||'').trim())
+    ?`<div class="slide plain" data-bcat="${esc(b.cat||'')}"><img class="bg" src="${img(b.img)}" alt=""></div>`
     :`<div class="slide ${b.style==='dark'?'dark':''}" data-bcat="${esc(b.cat||'')}"><img class="bg" src="${img(b.img)}" alt=""><div class="shade"></div>${txt(b)}</div>`).join('');
   const vis=visible();
   const cats=DATA.cats.filter(c=>vis.some(p=>p.cat===c.id)).map(c=>{
@@ -678,7 +680,7 @@ function editBanner(i){
   <div class="field"><label>Заголовок</label><input class="inp" id="bTitle" value="${esc(b.title)}"></div>
   <div class="field"><label>Подзаголовок</label><input class="inp" id="bSub" value="${esc(b.sub)}"></div>
   <div class="row2"><div class="field"><label>Кнопка</label><input class="inp" id="bBtn" value="${esc(b.btn||'')}"></div>
-  <div class="field"><label>Вид</label><select class="inp" id="bStyle">${[['photo','Фото, текст слева'],['dark','Фото, текст снизу'],['card','Розовая карточка'],['cardblue','Голубая карточка']].map(([v,n])=>`<option value="${v}" ${sv===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  <div class="field"><label>Вид</label><select class="inp" id="bStyle">${[['plain','Только фото, без эффектов'],['photo','Фото, текст слева'],['dark','Фото, текст снизу'],['card','Розовая карточка'],['cardblue','Голубая карточка']].map(([v,n])=>`<option value="${v}" ${sv===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
   <div class="field"><label>При нажатии открыть</label><select class="inp" id="bCat"><option value="">Всё меню</option>${DATA.cats.map(c=>`<option value="${c.id}" ${b.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
   <button class="btn" data-a="saveB" ${i!=null?`data-i="${i}"`:''}>Сохранить</button>${i!=null?delBtn('delB',i,'Удалить баннер'):''}${cancelBtn}`);
 }
